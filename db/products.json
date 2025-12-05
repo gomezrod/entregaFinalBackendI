@@ -1,0 +1,100 @@
+[
+  {
+    "id": 1,
+    "title": "Laptop Pro 15\"",
+    "description": "Potente laptop para profesionales creativos. Intel i7, 32GB RAM, 1TB SSD.",
+    "code": "ELEC001",
+    "price": 1899.99,
+    "status": true,
+    "stock": 15,
+    "category": "Electrónica",
+    "thumbnails": [
+      "/images/products/laptop_pro_1.jpg",
+      "/images/products/laptop_pro_2.jpg"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Smartwatch Z5",
+    "description": "Monitor de ritmo cardíaco, GPS integrado y resistente al agua 5ATM.",
+    "code": "ELEC004",
+    "price": 2.49,
+    "status": true,
+    "stock": 30,
+    "category": "Electrónica",
+    "thumbnails": [
+      "/images/products/watch_z5_1.jpg"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Auriculares Bluetooth Pro",
+    "description": "Cancelación de ruido activa (ANC) y 20 horas de batería.",
+    "code": "ELEC003",
+    "price": 199.9,
+    "status": true,
+    "stock": 60,
+    "category": "Electrónica",
+    "thumbnails": []
+  },
+  {
+    "id": 4,
+    "title": "Camiseta de Algodón Básica",
+    "description": "Camiseta 100% algodón peinado, suave al tacto. Color negro.",
+    "code": "ROPA001",
+    "price": 25,
+    "status": true,
+    "stock": 150,
+    "category": "Ropa",
+    "thumbnails": [
+      "/images/products/camiseta_negra.jpg"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Pantalón Jean Slim Fit",
+    "description": "Jean elastizado de corte slim fit, color azul oscuro.",
+    "code": "ROPA002",
+    "price": 59.99,
+    "status": true,
+    "stock": 80,
+    "category": "Ropa",
+    "thumbnails": []
+  },
+  {
+    "id": 6,
+    "title": "Zapatillas Deportivas",
+    "description": "Calzado de running con amortiguación de gel y malla transpirable.",
+    "code": "ROPA003",
+    "price": 89.9,
+    "status": true,
+    "stock": 50,
+    "category": "Ropa",
+    "thumbnails": [
+      "/images/products/zapatillas_run.jpg",
+      "/images/products/zapatillas_run_lado.jpg"
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Chaqueta Impermeable",
+    "description": "Chaqueta técnica resistente al agua y al viento, con capucha.",
+    "code": "ROPA004",
+    "price": 110,
+    "status": true,
+    "stock": 30,
+    "category": "Ropa",
+    "thumbnails": []
+  },
+  {
+    "id": 8,
+    "title": "Chaqueta Permeable",
+    "description": "Chaqueta técnica no resistente al agua y al viento, con capucha.",
+    "code": "ROPA014",
+    "price": 220,
+    "status": true,
+    "stock": 30,
+    "category": "Ropa",
+    "thumbnails": []
+  }
+]
