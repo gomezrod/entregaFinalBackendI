@@ -1,0 +1,17 @@
+<div>
+    <h2>Productos disponibles</span></h2>
+    <ul id="listaProductos">
+        {{#each products}}
+            <li>{{this.title}}</li>
+        {{/each}}
+    </ul>
+
+    <button id="Boton-prev" data-link = {{prevLink}}>Anterior</button>
+
+    <button id="Boton-next" data-link = {{nextLink}}>Siguiente</button>
+
+    <p id="pageNumber" data-page = {{page}}>Página actual: {{page}}</p>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../../public/js/client.js"></script>
+</div>

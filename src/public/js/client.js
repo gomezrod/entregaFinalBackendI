@@ -5,31 +5,66 @@ const entrada = document.querySelector('#entrada');
 const listaProductos = document.querySelector('#listaProductos');
 const mensajes = document.querySelector('#mensajes');
 const cantidadProductos = document.querySelector('#cantidadProductos');
-const boton = document.querySelector('#Boton');
+const botonPrev = document.querySelector('#Boton-prev');
+const botonNext = document.querySelector('#Boton-next');
+const pageNumber = document.querySelector('#pageNumber');
 
-
-socket.on('listaActualizada', data => {
-    console.log('listaActualizada');
+if(!botonPrev.dataset.link){
+    botonPrev.disabled = true;
+}else{
     
-    const productos = data.map( u => `<li>${u.title}</li>`).join('');
+}
+if (!botonNext.dataset.link) {
+    botonNext.disabled = true;
+}
+
+socket.on('products_updated', data => {
+
+    socket.emit('mensaje', `Datos obtenidos: ${JSON.stringify(data)}`);
+    
+    if(!data || !data.docs){
+        console.log('Sin datos');
+        return
+    }
+    const productos = data.docs.map( u => `<li>${u.title}</li>`).join('');
     listaProductos.innerHTML = productos;
-    cantidadProductos.innerText = `(${data.length})`;
-});
+    
+    if(data.nextLink!== null){
+        botonNext.setAttribute('data-link', data.nextLink);
+    } else {
+        botonNext.disabled = true;
+    }
 
-boton.addEventListener('click', () => {
-    socket.emit('listaActualizada', 'Nuevo producto agregado desde el cliente');
-    console.log('pulsado');
+    if (data.prevLink !== null) {
+        botonPrev.setAttribute('data-link', data.prevLink);
+    } else {
+        botonPrev.disabled = true;
+    }
+
+    window.location.href = 'products?page=' + pageNumber.dataset.page;
     
 });
 
+botonPrev.addEventListener('click', () => {
+    // socket.emit('products_updated', {docs: [{title: 'producto nuevo desde el cliente'}], nextLink: '#'});
+    console.log('pulsado');
+    const url = botonPrev.dataset.link;
+    if(url){
+        window.location.href = url;
+    }else {
+        console.log("No hay previo");
+        botonPrev.disabled = true;
+    }
+});
 
-socket.on('nuevoArchivo', data => {
-    const listaMensajes = data.map( m => {
-        if(m.isLog){
-            return `<i>${m.mensaje.nombre}${m.mensaje.mensaje}</i>`;
-        }else{
-            return `<b>${m.mensaje.nombre}</b>: ${m.mensaje.mensaje}`;
-        }
-    }).join('<br/><br/>');
-    mensajes.innerHTML = listaMensajes;
+botonNext.addEventListener('click', () => {
+    // socket.emit('products_updated', {docs: [{title: 'producto nuevo desde el cliente'}], nextLink: '#'});
+    console.log('pulsado');
+    const url = botonNext.dataset.link;
+    if (url) {
+        window.location.href = url;
+    } else {
+        console.log("No hay siguiente");
+        botonNext.disabled = true;
+    }
 });

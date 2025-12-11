@@ -8,9 +8,9 @@ import {Server} from 'socket.io';
 import ProductManager from './services/ProductManager.js';
 import http from 'http';
 import mongoose from 'mongoose';
-import product from './models/productSchema.js';
-
 import dotenv from 'dotenv';
+import Product from './models/productSchema.js';
+
 dotenv.config();
 
 const dbInitTest = false; // Cambiar a true para ejecutar explain al iniciar la app
@@ -33,7 +33,12 @@ const productManager = new ProductManager();
 const httpServer = http.createServer(app);
 const serverSocket = new Server(httpServer);
 
-app.set('serverSocket', serverSocket);
+// app.set('serverSocket', serverSocket);
+
+app.use((req, res, next) => {
+    req.serverSocket = serverSocket;
+    next();
+});
 
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
@@ -41,7 +46,7 @@ app.use(express.urlencoded({extended:true}));
 const enviroment = async () => {
     try{
         await mongoose.connect(`mongodb+srv://${user}:${db_password}@cluster0.dinb9xq.mongodb.net/ecommerce?appName=Cluster0`);
-        let response = await product.find().explain("executionStats");
+        let response = await Product.find().explain("executionStats");
         console.log(response);
     }catch(err){
         console.log('Error en la conexión a la base de datos:', err);
@@ -68,28 +73,74 @@ app.use('/realtimeproducts', viewRouter);
 
 app.get('/', async (req, res) => {
     try{
-        const items = await product.find();
+        const items = await Product.find();
         res.status(200).json({status: 'success', payload: items});
     } catch(err){
         res.status(500).json({status: 'error', message: 'Error interno del servidor'});
     }
 });
 
-httpServer.listen(PORT, () => {
-    console.log(`Server ejecutándose en http://localhost:${PORT}`);
+//Endpoint para cargar productos desde un json local (db/products.json) a la base de datos MongoDB
+
+app.get('/load', async (req, res) => {
+    let count = 0;
+    try {
+        const products = await productManager.getProducts();
+        if (products.length > 0) {
+            console.log('Se han encontrado productos, procediendo a cargar:');
+
+            for(const prod of products) {
+                try {
+                    const newProduct = new Product({
+                        title: prod.title,
+                        description: prod.description,
+                        code: prod.code,
+                        price: prod.price,
+                        status: prod.status,
+                        stock: prod.stock,
+                        category: prod.category,
+                        thumbnails: prod.thumbnails
+                    });
+                    if(!await Product.findOne({code: prod.code})){
+                        await newProduct.save();
+                        count++;
+                    }else{
+                        console.log(`Ya existe un producto con código ${prod.code}, se omitirá su carga.`);
+                    }
+                } catch (err) {
+                    console.error({ status: 'error', message: `Error al cargar el producto con código ${prod.code}` });
+                }
+            };
+            console.log(`Carga finalizada, productos cargados: ${count}`);
+            res.status(200).send(`Carga finalizada, productos cargados: ${count}`);
+        } else {
+            console.log('No se encontraron productos para cargar.');
+            res.status(200).send('No se encontraron productos para cargar.');
+        }
+    } catch (err) {
+        res.status(500).json({ status: 'error', message: 'Error interno del servidor', error: err });
+    }
 });
 
-serverSocket.on('connection', (socket) => {
+serverSocket.on('connection', async (socket) => {
     console.log('Cliente conectado con Socket.io - ', socket.id);
 
-    productManager.getProducts().then( products => {
-        socket.emit('listaActualizada', products);
-    });
+    socket.on('products_updated', () => {
+        console.log('Lista actualizada');
+    })
 
+    socket.on('mensaje', (data) => {
+        console.log(data);
+    });
+        
     socket.on('disconnect', (reason) => {
         console.log(`Cliente desconcetado, reason: ${reason}`);
-        
+
     });
+});
+
+httpServer.listen(PORT, () => {
+    console.log(`Server ejecutándose en http://localhost:${PORT}`);
 });
 
 export {app, serverSocket}
